@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no" />
+  <title>MARTE // SIGNAL LOST</title>
+  <style>
+    :html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#090909;font-family:"Courier New",monospace;color:#dce6d3}
+    *{box-sizing:border-box}.wrap{position:fixed;inset:0}.wrap:after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0,rgba(255,255,255,.025) 1px,transparent 1px,transparent 3px);mix-blend-mode:overlay}
+    canvas{width:100%;height:100%;display:block}.hud{position:absolute;inset:0;pointer-events:none}.vignette{position:absolute;inset:-10%;box-shadow:inset 0 0 130px 45px #050607}.top{position:absolute;left:24px;right:24px;top:18px;display:flex;justify-content:space-between;align-items:start}.brand{font-weight:900;letter-spacing:3px;font-size:13px;color:#e9efe0}.brand b{color:#b6c0aa}.location{font-size:10px;letter-spacing:2px;text-align:right;color:#9ca58f}.location span{display:block;color:#d9b45c;margin-top:5px}
+    .cross{position:absolute;width:18px;height:18px;left:50%;top:50%;transform:translate(-50%,-50%)}.cross:before,.cross:after{content:"";position:absolute;background:#e4eadc;box-shadow:0 0 5px #fff}.cross:before{width:18px;height:1px;top:8px}.cross:after{width:1px;height:18px;left:8px}.cross.hit:before,.cross.hit:after{background:#ffb34d}
+    .bottom{position:absolute;left:24px;right:24px;bottom:21px;display:flex;align-items:end;justify-content:space-between}.status{width:220px}.row{display:flex;justify-content:space-between;font-size:10px;letter-spacing:1.5px;margin-bottom:6px}.bar{height:7px;border:1px solid #697263;background:#121512;margin-bottom:9px}.fill{height:100%;background:#aebc9d;width:100%;transition:.2s}.fill.health{background:#b8b99f}.fill.ammo{background:#d09b54;width:50%}
+    .weapon{text-align:right}.weapon strong{display:block;font-size:27px;color:#e2e4d4}.weapon small{font-size:9px;letter-spacing:2px;color:#9aa18f}.objective{position:absolute;left:24px;top:82px;width:260px;border-left:2px solid #b4b888;padding:8px 12px;background:linear-gradient(90deg,rgba(20,24,20,.72),transparent);font-size:10px;letter-spacing:1px}.objective b{display:block;color:#d8c17d;margin-bottom:5px}.hint{position:absolute;left:50%;bottom:86px;transform:translateX(-50%);font-size:10px;letter-spacing:1.5px;text-align:center;color:#cdd5c3;text-shadow:0 2px 3px #000}
+    .noise{position:absolute;inset:0;opacity:.12;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E")}.panel{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,#1a201d 0,#080909 70%);z-index:5}.panel.hidden{display:none}.card{text-align:center;max-width:580px;padding:30px}.logo{font-size:clamp(42px,8vw,84px);font-weight:900;letter-spacing:-5px;line-height:.82;color:#bfc7b4;text-shadow:0 0 25px #596052}.logo em{display:block;font-size:13px;letter-spacing:9px;font-style:normal;color:#b6a061;margin-top:18px}.card p{font-size:11px;line-height:1.8;letter-spacing:2px;color:#989f91;margin:30px 0}.card button{pointer-events:auto;border:1px solid #a4ad97;background:rgba(155,165,145,.08);color:#dde4d4;padding:13px 22px;font-family:inherit;font-size:11px;letter-spacing:3px;cursor:pointer}.card button:hover{background:#c2cbb7;color:#10120f}
+    .damage{position:absolute;inset:0;box-shadow:inset 0 0 100px 30px rgba(150,15,15,.7);opacity:0;transition:.15s}.damage.on{opacity:1}.console{position:absolute;right:24px;top:82px;width:220px;height:45px;border:1px solid #596052;background:rgba(13,17,15,.72);padding:7px;color:#98a28e;font-size:8px;letter-spacing:1px}.console span{color:#d5b866}
+    .touch{display:none}.touch button{position:absolute;pointer-events:auto;width:62px;height:62px;border:1px solid rgba(210,220,200,.22);border-radius:50%;background:rgba(20,28,24,.42);color:#dce5d5;font-size:18px}.shoot{right:24px;bottom:110px}.aim{right:94px;bottom:110px}.move{left:20px;bottom:25px;width:92px!important;height:92px!important}
+    @media(max-width:800px){.touch{display:block}.objective{top:64px;width:210px}.top{left:12px;right:12px}.bottom{left:12px;right:12px}.status{width:150px}.console{display:none}.logo{letter-spacing:-3px}.weapon strong{font-size:22px}}
+  </style>
+</head>
+<body>
+<div class="wrap"><canvas id="c"></canvas><div class="noise"></div><div class="hud">
+  <div class="vignette"></div><div class="top"><div class="brand">HELIOS <b>// MARS DIVISION</b></div><div class="location">SECTOR 09 · SUBSURFACE<br><span>02:13 // OXYGEN 68%</span></div></div>
+  <div class="objective"><b>OBJETIVO PRINCIPAL</b><span id="task">Localiza el núcleo de arranque</span></div>
+  <div class="console" id="console">UPLINK <span>INESTABLE</span><br><b id="ping">█ █ ██ █</b></div>
+  <div class="cross" id="cross"></div><div class="hint" id="hint">Clica para desplegar el visor táctico</div>
+  <div class="bottom"><div class="status"><div class="row"><span>VITAL</span><span id="hpnum">100</span></div><div class="bar"><div class="fill health" id="hp"></div></div><div class="row"><span>TRAJE · O2</span><span>68</span></div><div class="bar"><div class="fill ammo" id="o2"></div></div></div><div class="weapon"><strong id="ammo">12 / 36</strong><small>CARABINA P1 · SEMIAUTO</small></div></div>
+  <div class="damage" id="damage"></div>
+  <div class="touch"><button class="move" id="move">◉</button><button class="aim" id="aim">◎</button><button class="shoot" id="shoot">●</button></div>
+</div>
+<div class="panel" id="panel"><div class="card"><div class="logo">MARTES<span><em>SIGNAL LOST</em></span></div><p>AGENTE DE SEGURIDAD · TURN0 047<br>La instalación de minería lleva tres días sin contacto.<br>Recupera los datos y no dejes que salgan contigo.</p><button id="start">DESCENDER</button></div></div></div>
+<script src="game.js"></script>
+</body></html>
